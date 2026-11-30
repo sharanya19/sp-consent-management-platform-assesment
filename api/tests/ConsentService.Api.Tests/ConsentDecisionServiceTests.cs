@@ -85,4 +85,61 @@ public class ConsentDecisionServiceTests
 
         Assert.False((await service.DecideAsync(Domain, "visitor"))!.Categories[ConsentCategory.Marketing]);
     }
+
+    [Fact]
+    public async Task Rejecting_all_after_accepting_all_leaves_only_necessary_allowed()
+    {
+        var service = CreateService();
+        await service.SaveAsync(Domain, "visitor", AllSetTo(true));
+
+        await service.SaveAsync(Domain, "visitor", AllSetTo(false));
+
+        AssertOnlyNecessaryAllowed((await service.DecideAsync(Domain, "visitor"))!);
+    }
+
+    [Fact]
+    public async Task Saving_under_a_new_policy_does_not_keep_categories_granted_under_the_old_one()
+    {
+        var service = CreateService(Record("visitor", policyVersion: "2024-10", marketing: true));
+
+        await service.SaveAsync(Domain, "visitor", new Dictionary<ConsentCategory, bool> { [ConsentCategory.Statistics] = true });
+
+        var decision = (await service.DecideAsync(Domain, "visitor"))!;
+        Assert.False(decision.ShowBanner);
+        Assert.True(decision.Categories[ConsentCategory.Statistics]);
+        Assert.False(decision.Categories[ConsentCategory.Preferences]);
+        Assert.False(decision.Categories[ConsentCategory.Marketing]);
+    }
+
+    [Fact]
+    public async Task Saving_empty_choices_leaves_only_necessary_allowed()
+    {
+        var service = CreateService(Record("visitor", marketing: true));
+
+        await service.SaveAsync(Domain, "visitor", new Dictionary<ConsentCategory, bool>());
+
+        AssertOnlyNecessaryAllowed((await service.DecideAsync(Domain, "visitor"))!);
+    }
+
+    [Fact]
+    public async Task Necessary_is_always_stored_as_granted()
+    {
+        var service = CreateService();
+
+        await service.SaveAsync(Domain, "visitor", new Dictionary<ConsentCategory, bool> { [ConsentCategory.Necessary] = false });
+
+        Assert.True((await service.DecideAsync(Domain, "visitor"))!.Categories[ConsentCategory.Necessary]);
+    }
+
+    private static Dictionary<ConsentCategory, bool> AllSetTo(bool granted) =>
+        Enum.GetValues<ConsentCategory>().ToDictionary(c => c, _ => granted);
+
+    private static void AssertOnlyNecessaryAllowed(ConsentDecision decision)
+    {
+        Assert.False(decision.ShowBanner);
+        foreach (var category in Enum.GetValues<ConsentCategory>())
+        {
+            Assert.Equal(category == ConsentCategory.Necessary, decision.Categories[category]);
+        }
+    }
 }

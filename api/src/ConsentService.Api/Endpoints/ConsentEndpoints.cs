@@ -18,8 +18,10 @@ public static class ConsentEndpoints
                 : Results.NotFound());
 
         group.MapPut("/{visitorId}", async (string domainId, string visitorId, SaveConsentRequest request, ConsentDecisionService service, CancellationToken ct) =>
-            await service.SaveAsync(domainId, visitorId, request.Categories, ct)
-                ? Results.NoContent()
-                : Results.NotFound());
+            request.Categories is null
+                ? Results.BadRequest("categories is required.")
+                : await service.SaveAsync(domainId, visitorId, request.Categories, ct)
+                    ? Results.NoContent()
+                    : Results.NotFound());
     }
 }

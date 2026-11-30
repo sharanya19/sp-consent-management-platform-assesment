@@ -22,14 +22,13 @@ export const saveConsent = createEffect(
   (actions$ = inject(Actions), api = inject(ConsentApiService)) =>
     actions$.pipe(
       ofType(ConsentActions.save),
-      concatMap(({ categories }) => {
-        // The API merges this into the stored record, so we only need to send what was granted.
-        const granted = Object.fromEntries(Object.entries(categories).filter(([, allowed]) => allowed));
-        return api.save(granted).pipe(
+      // Send every category, including the ones turned off, so the API can record a withdrawal.
+      concatMap(({ categories }) =>
+        api.save(categories).pipe(
           map(() => ConsentActions.saveSuccess({ categories })),
           catchError(() => of(ConsentActions.saveFailure({ error: 'Could not save your choice. Please try again.' }))),
-        );
-      }),
+        ),
+      ),
     ),
   { functional: true },
 );
