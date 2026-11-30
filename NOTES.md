@@ -67,6 +67,8 @@ This also fixed "Reject all", which used to change nothing for visitors who had 
 
 ## How I used AI
 
+Full session transcript: [AI_SESSION_TRANSCRIPT.md](AI_SESSION_TRANSCRIPT.md)
+
 _To be written in my own words. Outline of what I did:_
 
 - Used Claude Code to explore the repo and trace how consent is loaded, shown and saved.
