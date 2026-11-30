@@ -4,7 +4,7 @@ export const CONSENT_CATEGORIES: readonly ConsentCategory[] = ['necessary', 'pre
 
 export type ConsentChoices = Record<ConsentCategory, boolean>;
 
-export type BannerReason = 'none' | 'no-consent' | 'policy-changed';
+export type BannerReason = 'none' | 'no-consent' | 'policy-changed' | 'consent-expired';
 
 export interface ConsentDecision {
   showBanner: boolean;

@@ -1,10 +1,18 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConsentActions } from './consent.actions';
-import { CONSENT_CATEGORIES, ConsentCategory, ConsentChoices } from './consent.models';
+import { BannerReason, CONSENT_CATEGORIES, ConsentCategory, ConsentChoices } from './consent.models';
 import { selectBannerReason, selectDecision, selectSaving, selectShowBanner } from './consent.selectors';
 
 const OPTIONAL_CATEGORIES = CONSENT_CATEGORIES.filter((c) => c !== 'necessary');
+
+// Tells returning visitors why they're being asked again.
+const HEADINGS: Record<BannerReason, string> = {
+  none: 'We use cookies',
+  'no-consent': 'We use cookies',
+  'policy-changed': 'Our cookie policy has changed',
+  'consent-expired': "It's been a year — please review your cookie choices",
+};
 
 @Component({
   selector: 'app-consent-banner',
@@ -22,9 +30,7 @@ export class ConsentBanner {
   protected readonly categories = OPTIONAL_CATEGORIES;
   protected readonly choices = signal<ConsentChoices>(allSetTo(false));
 
-  protected readonly heading = computed(() =>
-    this.reason() === 'policy-changed' ? 'Our cookie policy has changed' : 'We use cookies',
-  );
+  protected readonly heading = computed(() => HEADINGS[this.reason() ?? 'none']);
 
   constructor() {
     // Start the toggles from whatever the visitor chose last time.
