@@ -4,14 +4,19 @@ import { ConsentActions } from './consent.actions';
 import { BannerReason, CONSENT_CATEGORIES, ConsentCategory, ConsentChoices } from './consent.models';
 import { selectBannerReason, selectDecision, selectSaving, selectShowBanner } from './consent.selectors';
 
-const OPTIONAL_CATEGORIES = CONSENT_CATEGORIES.filter((c) => c !== 'necessary');
-
 // Tells returning visitors why they're being asked again.
 const HEADINGS: Record<BannerReason, string> = {
   none: 'We use cookies',
   'no-consent': 'We use cookies',
   'policy-changed': 'Our cookie policy has changed',
   'consent-expired': "It's been a year — please review your cookie choices",
+};
+
+const CATEGORY_TEXT: Record<ConsentCategory, { name: string; description: string }> = {
+  necessary: { name: 'Necessary', description: 'Keeps the site working: security, sign-in and your cookie choice.' },
+  preferences: { name: 'Preferences', description: 'Remembers settings like your language.' },
+  statistics: { name: 'Statistics', description: 'Helps us understand how the site is used.' },
+  marketing: { name: 'Marketing', description: 'Used to show you relevant ads.' },
 };
 
 @Component({
@@ -27,8 +32,12 @@ export class ConsentBanner {
   private readonly reason = this.store.selectSignal(selectBannerReason);
   private readonly decision = this.store.selectSignal(selectDecision);
 
-  protected readonly categories = OPTIONAL_CATEGORIES;
+  protected readonly categories = CONSENT_CATEGORIES;
+  protected readonly text = CATEGORY_TEXT;
   protected readonly choices = signal<ConsentChoices>(allSetTo(false));
+
+  /** Categories whose description is open. All start closed to keep the banner compact. */
+  protected readonly openDetails = signal<Partial<Record<ConsentCategory, boolean>>>({});
 
   protected readonly heading = computed(() => HEADINGS[this.reason() ?? 'none']);
 
@@ -44,6 +53,10 @@ export class ConsentBanner {
 
   protected toggle(category: ConsentCategory, checked: boolean): void {
     this.choices.update((current) => ({ ...current, [category]: checked }));
+  }
+
+  protected toggleDetails(category: ConsentCategory): void {
+    this.openDetails.update((open) => ({ ...open, [category]: !open[category] }));
   }
 
   protected acceptAll(): void {

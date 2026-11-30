@@ -1,28 +1,63 @@
 @if (visible()) {
-  <section class="banner" role="dialog" aria-labelledby="banner-heading">
-    <h2 id="banner-heading">{{ heading() }}</h2>
-    <p>We use necessary cookies to make this site work. With your permission we'd also like to use others.</p>
+  <section class="banner" role="dialog" aria-labelledby="cb-heading" aria-describedby="cb-intro">
+    <h2 id="cb-heading" class="heading">{{ heading() }}</h2>
+    <p id="cb-intro" class="intro">
+      We use necessary cookies to make this site work. With your permission we'd also like to use others.
+    </p>
 
-    <ul>
-      <li><label><input type="checkbox" checked disabled /> necessary</label></li>
+    <div class="categories" role="group" aria-label="Cookie categories">
       @for (category of categories; track category) {
-        <li>
-          <label>
+        @let open = !!openDetails()[category];
+        <div class="category">
+          <div class="text">
+            <div class="title">
+              @if (category === 'necessary') {
+                <span class="name">{{ text[category].name }}</span>
+              } @else {
+                <label class="name" [for]="'cb-' + category">{{ text[category].name }}</label>
+              }
+              <button
+                type="button"
+                class="eye"
+                [attr.aria-expanded]="open"
+                [attr.aria-controls]="'cb-desc-' + category"
+                [attr.aria-label]="(open ? 'Hide' : 'Show') + ' details about ' + text[category].name"
+                (click)="toggleDetails(category)"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                  <circle cx="12" cy="12" r="3" />
+                  @if (open) {
+                    <path d="M3 3l18 18" />
+                  }
+                </svg>
+              </button>
+            </div>
+            <p class="desc" [id]="'cb-desc-' + category" [hidden]="!open">{{ text[category].description }}</p>
+          </div>
+
+          @if (category === 'necessary') {
+            <span class="badge">Always on</span>
+          } @else {
             <input
               type="checkbox"
+              role="switch"
+              class="switch"
+              [id]="'cb-' + category"
+              [attr.aria-describedby]="'cb-desc-' + category"
               [checked]="choices()[category]"
               (change)="toggle(category, $any($event.target).checked)"
             />
-            {{ category }}
-          </label>
-        </li>
+          }
+        </div>
       }
-    </ul>
+    </div>
 
     <div class="actions">
-      <button type="button" (click)="rejectAll()" [disabled]="saving()">Reject all</button>
-      <button type="button" (click)="saveChoices()" [disabled]="saving()">Save choices</button>
-      <button type="button" (click)="acceptAll()" [disabled]="saving()">Accept all</button>
+      <button type="button" class="btn solid" (click)="rejectAll()" [disabled]="saving()">Reject all</button>
+      <button type="button" class="btn solid" (click)="acceptAll()" [disabled]="saving()">Accept all</button>
+      <button type="button" class="btn outline" (click)="saveChoices()" [disabled]="saving()">Save choices</button>
     </div>
   </section>
 }
