@@ -1,6 +1,7 @@
 # Notes
 
-Video walkthrough: _link to be added_
+Video walkthrough: https://www.loom.com/share/970ba1c529414899997ca2de23c2bb34
+Demo : https://drive.google.com/file/d/1VyObJLT-Y1BgQCA37cBb_dKwp4v58owa/view?usp=sharing
 
 ## What I changed and why
 
